@@ -19,7 +19,12 @@ func calculateHash(secret string, counter uint64) ([]byte, error) {
 	secret = strings.ReplaceAll(secret, " ", "")
 	secret = strings.TrimRight(secret, "=")
 
-	key, err := base32.StdEncoding.WithPadding(base32.NoPadding).DecodeString(secret)
+	// Dynamically re-pad to make it a multiple of 8 (standard StdEncoding requirement)
+	for len(secret)%8 != 0 {
+		secret += "="
+	}
+
+	key, err := base32.StdEncoding.DecodeString(secret)
 	if err != nil {
 		return nil, err
 	}

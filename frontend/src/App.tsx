@@ -46,31 +46,44 @@ function formatCode(code: string) {
 
 function parseOtpAuthUri(uri: string) {
     try {
-        const url = new URL(uri);
-        if (url.protocol !== "otpauth:") return null;
-        if (url.host !== "totp") return null;
+        const prefix = "otpauth://totp/";
+        if (!uri.toLowerCase().startsWith(prefix)) return null;
 
-        let path = decodeURIComponent(url.pathname);
-        if (path.startsWith("/")) {
-            path = path.substring(1);
+        // Extract everything after the prefix
+        const rest = uri.substring(prefix.length);
+
+        // Split by the first '?' to separate label and query parameters
+        const questionMarkIndex = rest.indexOf("?");
+        let labelStr = rest;
+        let queryStr = "";
+
+        if (questionMarkIndex !== -1) {
+            labelStr = rest.substring(0, questionMarkIndex);
+            queryStr = rest.substring(questionMarkIndex + 1);
         }
 
+        // Parse the label
+        const label = decodeURIComponent(labelStr);
         let issuer = "";
         let email = "";
 
-        const colonIndex = path.indexOf(":");
+        const colonIndex = label.indexOf(":");
         if (colonIndex !== -1) {
-            issuer = path.substring(0, colonIndex).trim();
-            email = path.substring(colonIndex + 1).trim();
+            issuer = label.substring(0, colonIndex).trim();
+            email = label.substring(colonIndex + 1).trim();
         } else {
-            email = path.trim();
+            email = label.trim();
         }
 
-        const secret = url.searchParams.get("secret") || "";
-        const queryIssuer = url.searchParams.get("issuer") || "";
-        
-        if (queryIssuer) {
-            issuer = queryIssuer.trim();
+        // Parse query parameters
+        let secret = "";
+        if (queryStr) {
+            const params = new URLSearchParams(queryStr);
+            secret = params.get("secret") || "";
+            const queryIssuer = params.get("issuer") || "";
+            if (queryIssuer) {
+                issuer = queryIssuer.trim();
+            }
         }
 
         return {

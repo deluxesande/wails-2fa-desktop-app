@@ -75,5 +75,5 @@ func (s *Storage) save(accounts []Account) error {
 		return err
 	}
 
-	return os.WriteFile(s.Filepath, data, 0x600)
+	return os.WriteFile(s.Filepath, data, 0600)
 }
