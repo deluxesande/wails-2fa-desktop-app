@@ -59,11 +59,11 @@ const ui: Ui = {
     card: "relative flex items-center justify-between rounded-lg border border-transparent bg-transparent hover:bg-zinc-800/30 hover:border-zinc-800/40 px-3 py-2.5 transition duration-150 cursor-pointer outline-none group focus-visible:bg-zinc-800/40 focus-visible:border-zinc-700/60",
     cardSelected:
         "border-emerald-950 bg-emerald-950/20 hover:bg-emerald-950/20 hover:border-emerald-950",
-    input: "h-[36px] w-full rounded border border-zinc-800/80 bg-zinc-900/60 px-3 text-xs font-normal text-zinc-100 outline-none focus:border-orange-500 focus:ring-1 focus:ring-orange-500/50 transition",
+    input: "h-[36px] w-full backdrop-blur-lg rounded border border-zinc-800/80 bg-zinc-900/60 px-3 text-xs font-normal text-zinc-100 outline-none focus:border-orange-500 focus:ring-1 focus:ring-orange-500/50 transition",
     primary:
-        "inline-flex h-[32px] items-center justify-center rounded bg-orange-600 px-4 text-sm font-bold text-white hover:bg-orange-500 transition active:scale-[.97] border-0 cursor-pointer",
+        "inline-flex h-[32px] w-full items-center justify-center rounded bg-orange-600 px-4 text-sm font-bold text-white hover:bg-orange-500 transition active:scale-[.97] border-0 cursor-pointer",
     secondary:
-        "inline-flex h-[32px] items-center justify-center rounded border border-zinc-800 bg-transparent px-4 text-sm font-bold text-zinc-400 hover:bg-zinc-800 hover:text-zinc-100 transition active:scale-[.97] border-0 cursor-pointer",
+        "inline-flex h-[32px] w-full items-center justify-center rounded border border-zinc-800 bg-transparent px-4 text-sm font-bold text-zinc-400 hover:bg-zinc-800 hover:text-zinc-100 transition active:scale-[.97] border-0 cursor-pointer",
     footer: "flex h-[32px] shrink-0 items-center justify-between border-t border-zinc-800/30 bg-zinc-900/20 px-4 text-[10px] font-medium text-zinc-500",
 };
 
@@ -202,15 +202,24 @@ function App() {
         const cleanEmail = email.trim() || "Personal";
 
         try {
-            await AddAccount(cleanIssuer, cleanEmail, cleanSecret);
+            const response = await AddAccount(
+                cleanIssuer,
+                cleanEmail,
+                cleanSecret,
+            );
 
-            setIssuer("");
-            setEmail("");
-            setSecret("");
-            setShowAdd(false);
-            setToast(`Added ${cleanIssuer}`);
+            // This is success
+            if (response !== "") {
+                setIssuer("");
+                setEmail("");
+                setSecret("");
+                setShowAdd(false);
+                setToast(`Added ${cleanIssuer}`);
 
-            await refreshAccounts();
+                await refreshAccounts();
+            }
+
+            setToast(response);
         } catch (err) {
             setToast("Failed to add account");
         }
@@ -392,12 +401,12 @@ function App() {
                     {filteredAccounts.length === 0 && (
                         <div className="flex min-h-[220px] flex-col items-center justify-center text-center text-zinc-500">
                             <span className="mb-2 text-zinc-600">
-                                <Search size={22} />
+                                <Search size={25} />
                             </span>
-                            <h3 className="mb-0.5 text-xs font-semibold text-zinc-300">
+                            <h3 className="mb-0.5 text-sm font-semibold text-zinc-300">
                                 No accounts found
                             </h3>
-                            <p className="text-[10px] text-zinc-500 max-w-[200px]">
+                            <p className="text-xs text-zinc-500 max-w-[200px]">
                                 Add your first account by clicking the Add
                                 button above.
                             </p>
@@ -425,10 +434,9 @@ function App() {
 
             {toast && (
                 <div
-                    className="fixed bottom-12 left-1/2 z-[80] flex min-h-[32px] -translate-x-1/2 animate-toast-in items-center gap-1.5 rounded bg-zinc-900 border border-zinc-800 px-3 py-1.5 text-[11px] font-semibold text-zinc-200 shadow-2xl"
+                    className="fixed bottom-12 left-1/2 z-[80] flex min-h-[32px] -translate-x-1/2 animate-toast-in items-center gap-1.5 rounded bg-zinc-900 border border-zinc-800 px-3 py-1.5 text-sm font-semibold text-zinc-200 shadow-2xl"
                     role="status"
                 >
-                    <Check size={14} className="text-emerald-400" />
                     {toast}
                 </div>
             )}

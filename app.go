@@ -30,7 +30,7 @@ func (a *App) startup(ctx context.Context) {
 	}
 }
 
-func (a *App) AddAccount(issuer string, email string, secret string) error {
+func (a *App) AddAccount(issuer string, email string, secret string) (string, error) {
 	newAccount := Account{
 		Issuer: issuer,
 		Email:  email,
@@ -40,16 +40,17 @@ func (a *App) AddAccount(issuer string, email string, secret string) error {
 	// Add a checker if the account already exists
 	accounts, err := a.storage.GetAccounts()
 	if err != nil {
-		return err
+		return err.Error(), err
 	}
 
 	for _, acc := range accounts {
 		if acc.Secret == newAccount.Secret {
-			return nil
+			return "Found a duplicate Account.", nil
 		}
 	}
 
-	return a.storage.AddAccount(newAccount)
+	a.storage.AddAccount(newAccount)
+	return "", nil
 }
 
 func (a *App) GetAccounts() ([]AccountWithCode, error) {

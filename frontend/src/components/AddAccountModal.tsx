@@ -26,7 +26,7 @@ export function AddAccountModal({
 }: ModalProps) {
     return (
         <div
-            className="fixed inset-0 z-50 grid place-items-center backdrop-blur-sm p-4"
+            className="fixed inset-0 z-50 grid place-items-center backdrop-blur-xs p-4"
             onMouseDown={() => setShowAdd(false)}
         >
             <section
@@ -98,7 +98,7 @@ export function AddAccountModal({
                             className={ui.input}
                         />
                     </label>
-                    <div className="mt-2.5 flex justify-end gap-2">
+                    <div className="mt-2.5 flex justify-between gap-2">
                         <button
                             type="button"
                             className={ui.secondary}
