@@ -37,6 +37,18 @@ func (a *App) AddAccount(issuer string, email string, secret string) error {
 		Secret: secret,
 	}
 
+	// Add a checker if the account already exists
+	accounts, err := a.storage.GetAccounts()
+	if err != nil {
+		return err
+	}
+
+	for _, acc := range accounts {
+		if acc.Secret == newAccount.Secret {
+			return nil
+		}
+	}
+
 	return a.storage.AddAccount(newAccount)
 }
 
